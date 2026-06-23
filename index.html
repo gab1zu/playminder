@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Playminder — Your games, captured.</title>
+<meta name="description" content="Playminder auto-detects your games, saves instant-replay clips and screenshots, and turns your sessions into a library you own. Free for Windows." />
+<meta property="og:title" content="Playminder — Your games, captured." />
+<meta property="og:description" content="Auto game detection, instant-replay clips, screenshots, albums & friends. Free for Windows." />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --bg: #0a0a0f; --bg2: #121219; --bg3: #1b1b25; --border: #262633;
+    --text: #f2f2f7; --muted: #9a9aae; --accent: #c8f060; --accent2: #8fe0d0;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-disp: "Segoe UI", system-ui, sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-ui); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+  /* glow backdrop */
+  body::before { content: ""; position: fixed; top: -30%; left: 50%; transform: translateX(-50%); width: 900px; height: 600px;
+    background: radial-gradient(closest-side, rgba(200,240,96,0.10), transparent 70%); pointer-events: none; z-index: 0; }
+
+  /* nav */
+  nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-disp); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+  .brand .mark { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: grid; place-items: center; color: #0a0a0f; font-weight: 900; }
+  .nav-links { display: flex; gap: 26px; align-items: center; font-size: 14px; color: var(--muted); }
+  .nav-links a:hover { color: var(--text); }
+
+  /* hero */
+  .hero { position: relative; z-index: 1; text-align: center; padding: 70px 0 40px; }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); background: rgba(200,240,96,0.08); border: 1px solid rgba(200,240,96,0.25); padding: 6px 14px; border-radius: 100px; margin-bottom: 22px; }
+  h1 { font-family: var(--font-disp); font-size: clamp(38px, 7vw, 68px); line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 18px; }
+  h1 .grad { background: linear-gradient(120deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: clamp(16px, 2.2vw, 20px); color: var(--muted); max-width: 620px; margin: 0 auto 34px; }
+
+  .cta { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .btn-dl { display: inline-flex; align-items: center; gap: 12px; background: var(--accent); color: #0a0a0f; font-weight: 700; font-size: 17px; padding: 16px 30px; border-radius: 14px; border: none; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; box-shadow: 0 10px 40px rgba(200,240,96,0.25); }
+  .btn-dl:hover { transform: translateY(-2px); box-shadow: 0 16px 50px rgba(200,240,96,0.35); }
+  .btn-dl svg { width: 20px; height: 20px; }
+  .dl-meta { font-size: 13px; color: var(--muted); }
+  .dl-meta b { color: var(--text); font-weight: 600; }
+
+  /* app window mock */
+  .shot { position: relative; z-index: 1; margin: 56px auto 0; max-width: 940px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg2); box-shadow: 0 40px 120px rgba(0,0,0,0.6); overflow: hidden; }
+  .shot-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg3); }
+  .shot-bar i { width: 11px; height: 11px; border-radius: 50%; background: #3a3a48; }
+  .shot-bar i:nth-child(1) { background: #ff5f57; } .shot-bar i:nth-child(2) { background: #febc2e; } .shot-bar i:nth-child(3) { background: #28c840; }
+  .shot-body { display: grid; grid-template-columns: 180px 1fr; min-height: 340px; }
+  .shot-side { border-right: 1px solid var(--border); padding: 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .shot-side .s-item { font-size: 13px; color: var(--muted); padding: 8px 10px; border-radius: 8px; }
+  .shot-side .s-item.on { background: rgba(200,240,96,0.10); color: var(--accent); font-weight: 600; }
+  .shot-main { padding: 20px; }
+  .shot-h { font-family: var(--font-disp); font-weight: 700; font-size: 17px; margin-bottom: 14px; }
+  .shot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .shot-card { aspect-ratio: 16/10; border-radius: 10px; background: linear-gradient(135deg, #1e1e2a, #2a2a3a); border: 1px solid var(--border); position: relative; overflow: hidden; }
+  .shot-card::after { content: "🎬"; position: absolute; bottom: 8px; left: 10px; font-size: 13px; }
+  .shot-card.p::after { content: "📸"; }
+
+  /* features */
+  section { position: relative; z-index: 1; padding: 80px 0; }
+  .sec-title { text-align: center; font-family: var(--font-disp); font-size: clamp(26px, 4vw, 36px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 12px; }
+  .sec-sub { text-align: center; color: var(--muted); max-width: 540px; margin: 0 auto 48px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .feature { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 26px; transition: border-color .2s ease, transform .2s ease; }
+  .feature:hover { border-color: rgba(200,240,96,0.35); transform: translateY(-3px); }
+  .feature .ico { width: 46px; height: 46px; border-radius: 12px; background: var(--bg3); display: grid; place-items: center; font-size: 22px; margin-bottom: 16px; }
+  .feature h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+  .feature p { font-size: 14px; color: var(--muted); }
+
+  /* strip */
+  .strip { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .strip .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; padding: 44px 24px; text-align: center; }
+  .stat b { display: block; font-family: var(--font-disp); font-size: 30px; font-weight: 800; color: var(--accent); }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  /* requirements / install */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+  .panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .panel ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .panel li { font-size: 14px; color: var(--muted); display: flex; gap: 10px; }
+  .panel li::before { content: "›"; color: var(--accent); font-weight: 700; }
+  .note { font-size: 13px; color: var(--muted); background: rgba(255,200,80,0.06); border: 1px solid rgba(255,200,80,0.2); border-radius: 10px; padding: 12px 14px; margin-top: 14px; }
+
+  /* footer cta */
+  .final { text-align: center; }
+  .final .btn-dl { margin-top: 24px; }
+
+  footer { border-top: 1px solid var(--border); padding: 30px 0; text-align: center; color: var(--muted); font-size: 13px; position: relative; z-index: 1; }
+
+  @media (max-width: 720px) {
+    .nav-links { display: none; }
+    .shot-body { grid-template-columns: 1fr; } .shot-side { display: none; }
+    .shot-grid { grid-template-columns: repeat(2, 1fr); }
+    .cols { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <div class="brand"><div class="mark">P</div> Playminder</div>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a id="ghLink" href="#" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free for Windows</span>
+      <h1>Your games,<br><span class="grad">captured.</span></h1>
+      <p class="sub">Playminder runs quietly in the background — auto-detecting your games, saving instant-replay clips and screenshots, and turning every session into a library you own.</p>
+      <div class="cta">
+        <button class="btn-dl" id="dlBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
+          Download for Windows
+        </button>
+        <div class="dl-meta">Windows 10 &amp; 11 · 64-bit · <b id="verChip">v1.2.0</b> · Free</div>
+      </div>
+
+      <div class="shot" aria-hidden="true">
+        <div class="shot-bar"><i></i><i></i><i></i></div>
+        <div class="shot-body">
+          <div class="shot-side">
+            <div class="s-item on">🏠 Home</div>
+            <div class="s-item">🎬 Clips &amp; uploads</div>
+            <div class="s-item">📸 Screenshots</div>
+            <div class="s-item">🗂️ Albums</div>
+            <div class="s-item">👤 Profile</div>
+            <div class="s-item">⚙️ Settings</div>
+          </div>
+          <div class="shot-main">
+            <div class="shot-h">Recent clips</div>
+            <div class="shot-grid">
+              <div class="shot-card"></div><div class="shot-card"></div><div class="shot-card p"></div>
+              <div class="shot-card p"></div><div class="shot-card"></div><div class="shot-card"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <h2 class="sec-title">Everything, captured automatically</h2>
+      <p class="sec-sub">No manual logging, no fiddling. Launch a game and Playminder does the rest.</p>
+      <div class="features">
+        <div class="feature"><div class="ico">🎮</div><h3>Auto game detection</h3><p>It spots the games you launch and tracks your playtime for you — Steam, Epic, GOG and more.</p></div>
+        <div class="feature"><div class="ico">🎬</div><h3>Instant-replay clips</h3><p>A rolling buffer means one keypress saves the last 15–90 seconds you already played. Like Medal, but yours.</p></div>
+        <div class="feature"><div class="ico">📸</div><h3>One-key screenshots</h3><p>Grab the moment with a hotkey — windowed, borderless or fullscreen — and review them later.</p></div>
+        <div class="feature"><div class="ico">✂️</div><h3>Built-in clip editor</h3><p>Trim, crop, adjust, add audio and overlays, then export — without leaving the app.</p></div>
+        <div class="feature"><div class="ico">🗂️</div><h3>Albums &amp; friends</h3><p>Organize captures into albums, build a profile, follow people and see their activity.</p></div>
+        <div class="feature"><div class="ico">🪶</div><h3>Light &amp; local-first</h3><p>Performance mode keeps it featherweight while you game. Your clips stay on your PC.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <div class="wrap">
+      <div class="stat"><b>0-click</b><span>game detection</span></div>
+      <div class="stat"><b>90s</b><span>instant replay buffer</span></div>
+      <div class="stat"><b>60 fps</b><span>up to 1080p capture</span></div>
+      <div class="stat"><b>Free</b><span>no subscription</span></div>
+    </div>
+  </div>
+
+  <section id="install">
+    <div class="wrap">
+      <h2 class="sec-title">Get started in a minute</h2>
+      <p class="sec-sub">Download, install, launch a game. That's it.</p>
+      <div class="cols">
+        <div class="panel">
+          <h3>📋 Requirements</h3>
+          <ul>
+            <li>Windows 10 or 11 (64-bit)</li>
+            <li>A GPU that can encode (NVIDIA, AMD or Intel — used automatically)</li>
+            <li>~300 MB free disk space, plus room for your clips</li>
+            <li>Discord (optional) for the activity status</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3>⬇️ Installing</h3>
+          <ul>
+            <li>Run the downloaded <b>Playminder-Setup.exe</b></li>
+            <li>Pick a folder and finish the wizard</li>
+            <li>A first-run setup walks you through clips, screenshots &amp; privacy</li>
+          </ul>
+          <div class="note">⚠️ Because the installer isn't code-signed yet, Windows SmartScreen may say "Windows protected your PC." Click <b>More info → Run anyway</b>. (Code signing is on the roadmap.)</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2 class="sec-title">Ready to capture?</h2>
+      <p class="sec-sub">Free, no account needed to start. Sign in only when you want to share.</p>
+      <button class="btn-dl" id="dlBtn2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 21h14"/></svg>
+        Download Playminder
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">© <span id="yr"></span> Playminder · Made for gamers · <a id="ghLink2" href="#" target="_blank" rel="noopener" style="color:var(--accent)">Source on GitHub</a></div>
+  </footer>
+
+<script>
+  // ─────────────────────────────────────────────────────────────
+  // CONFIG — set these two once, then you never touch this page again.
+  //   GITHUB : "<your-github-username>/<repo-name>"
+  //   VERSION: the version string shown on the page (display only)
+  // The download button points at the LATEST GitHub Release asset named
+  // "Playminder-Setup.exe", so publishing a new release auto-updates the link.
+  // ─────────────────────────────────────────────────────────────
+  const GITHUB  = "gab1zu/playminder";
+  const VERSION = "1.2.0";
+
+  const DOWNLOAD_URL = `https://github.com/${GITHUB}/releases/latest/download/Playminder-Setup.exe`;
+  const REPO_URL     = `https://github.com/${GITHUB}`;
+  document.querySelectorAll("#dlBtn, #dlBtn2").forEach(b => b.addEventListener("click", () => { window.location.href = DOWNLOAD_URL; }));
+  document.getElementById("ghLink").href = REPO_URL;
+  document.getElementById("ghLink2").href = REPO_URL;
+  document.getElementById("verChip").textContent = "v" + VERSION;
+  document.getElementById("yr").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
